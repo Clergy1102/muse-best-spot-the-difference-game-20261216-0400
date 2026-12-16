@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Glasshouse After the Storm — Spot the Difference</title>
+<style>
+:root{--forest:#173d32;--emerald:#287c61;--cream:#f5eedc;--gold:#e9b95b;--orange:#d98955;--night:#23334c;--line:rgba(233,185,91,.35)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--cream);font-family:Georgia,"Times New Roman",serif;background:radial-gradient(ellipse at 50% 0%,#315b49 0%,#173d32 48%,#0f241e 100%)}
+button{font:inherit;cursor:pointer}
+#app{max-width:1580px;margin:auto;padding:14px 22px 18px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:6px 4px 12px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:13px}
+.brand-mark{width:44px;height:44px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:25px;box-shadow:0 0 18px rgba(233,185,91,.2)}
+h1{font-size:clamp(17px,2vw,28px);letter-spacing:2px;margin:0;font-weight:normal}
+.subtitle{font:10px Arial,sans-serif;letter-spacing:3px;color:var(--gold);margin-top:5px}
+.header-right{display:flex;align-items:center;gap:10px}
+.header-level{font:11px Arial,sans-serif;letter-spacing:1.5px;color:var(--gold);text-align:right}
+.btn{background:#244c3e;border:1px solid #71917b;color:var(--cream);padding:9px 14px;border-radius:5px;letter-spacing:1px;font:11px Arial,sans-serif;transition:.18s}
+.btn:hover{background:#32664f;border-color:var(--gold);transform:translateY(-1px)}
+.btn.primary{background:#a47739;color:#fff5dc;border-color:var(--gold)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+main{padding-top:12px}
+.level-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px;flex-wrap:wrap}
+.level-name{font-size:20px;letter-spacing:1px}
+.level-name small{display:block;font:10px Arial,sans-serif;letter-spacing:2px;color:#b8c6b4;margin-top:5px}
+.progress-area{display:flex;align-items:center;gap:12px}
+.progress-track{width:170px;height:5px;background:#10271f;border-radius:8px;overflow:hidden}
+.progress-fill{height:100%;width:33%;background:var(--gold);transition:width .4s}
+.progress-text{font:10px Arial,sans-serif;color:var(--gold);letter-spacing:1px}
+.scoreboard{display:grid;grid-template-columns:1fr 1.35fr 1fr 1fr;gap:9px;margin-bottom:11px}
+.stat{background:#173b30;border:1px solid rgba(255,255,255,.09);border-radius:5px;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;min-height:54px}
+.stat-label{font:9px Arial,sans-serif;color:#b9c9b9;letter-spacing:1.6px}
+.stat-value{font-size:22px;font-variant-numeric:tabular-nums}
+.stat-value.gold{color:var(--gold)}
+.stat-value.danger{color:#ff8a66;animation:pulse .8s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.find-stat{background:#604b2d;border-color:rgba(233,185,91,.55)}
+.find-stat .stat-label{color:#f3d99d}
+.find-stat .stat-value{font-size:27px;color:#ffe0a0}
+.boards{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.board-heading{display:flex;justify-content:space-between;padding:0 3px 7px;font:10px Arial,sans-serif;letter-spacing:2px;color:#d4d9c6}
+.board-heading span:last-child{color:var(--gold);font-size:9px}
+.canvas-frame{position:relative;overflow:hidden;border:2px solid #9a906b;border-radius:5px;background:#1b3027;box-shadow:0 7px 24px rgba(0,0,0,.35)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;cursor:crosshair}
+.footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:13px}
+.footer-group{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hint-count{font:10px Arial,sans-serif;color:#e9c77c}
+.keyboard-note{font:10px Arial,sans-serif;color:#9eb3a2}
+.bottom-note{margin-top:11px;text-align:center;font:9px Arial,sans-serif;letter-spacing:2px;color:#769184}
+.overlay{position:fixed;inset:0;background:rgba(8,26,21,.85);backdrop-filter:blur(7px);display:none;align-items:center;justify-content:center;z-index:20;padding:18px}
+.overlay.show{display:flex}
+.modal{width:min(580px,100%);max-height:92vh;overflow:auto;background:linear-gradient(145deg,#285541,#17382e 70%);border:1px solid #d4b36c;border-radius:9px;padding:30px;text-align:center;box-shadow:0 25px 80px rgba(0,0,0,.6)}
+.modal-eyebrow{font:10px Arial,sans-serif;letter-spacing:3px;color:var(--gold)}
+.modal h2{font-size:clamp(26px,5vw,40px);font-weight:normal;margin:12px 0}
+.modal p{color:#c3d1c0;font:13px/1.7 Arial,sans-serif}
+.modal-buttons{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px}
+.modal .btn{min-width:140px;padding:11px 16px}
+.level-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
+.level-card{border:1px solid #718c76;border-radius:5px;padding:14px 7px;background:#17372e;cursor:pointer;transition:.18s;color:var(--cream)}
+.level-card:hover:not(.locked){border-color:var(--gold);background:#315d45}
+.level-card.locked{opacity:.42;cursor:not-allowed}
+.level-card strong{display:block;color:var(--gold);font-size:20px}
+.level-card span{display:block;font:9px Arial,sans-serif;letter-spacing:1px;margin-top:7px}
+.level-card em{display:block;color:#b9c8b4;font:10px Arial,sans-serif;margin-top:8px;font-style:normal}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}
+.result-cell{padding:13px;background:#102d25;border:1px solid rgba(255,255,255,.09);border-radius:5px}
+.result-cell span{display:block;font:9px Arial,sans-serif;letter-spacing:1.5px;color:#a9c0aa}
+.result-cell strong{display:block;font-size:23px;color:var(--gold);margin-top:7px}
+#toast{position:fixed;top:17%;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--forest);padding:10px 22px;border-radius:30px;font:12px Arial,sans-serif;font-weight:bold;letter-spacing:1px;opacity:0;pointer-events:none;transition:.25s;z-index:30}
+#toast.show{opacity:1;top:14%}
+@media(max-width:760px){#app{padding:10px}.header-level{display:none}.boards{gap:7px}.scoreboard{grid-template-columns:1fr 1fr}.level-cards{grid-template-columns:1fr}.keyboard-note{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="brand"><div class="brand-mark">&#10087;</div>
+  <div><h1>THE GLASSHOUSE AFTER THE STORM</h1><div class="subtitle">30 SECRETS HIDDEN IN THE RAIN &middot; SPOT THE DIFFERENCE</div></div>
+ </div>
+ <div class="header-right"><div class="header-level" id="headerLevel">LEVEL 01 &middot; THE WET GARDEN</div>
+ <button class="btn" id="soundBtn">&#9835; SOUND ON</button></div>
+</header>
+<main>
+ <div class="level-strip">
+  <div class="level-name"><span id="levelName">THE WET GARDEN</span><small id="levelSubtitle">LEVEL 01 &middot; A QUIET MORNING AFTER THE STORM</small></div>
+  <div class="progress-area"><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div><div class="progress-text" id="progressText">01 / 03</div></div>
+ </div>
+ <div class="scoreboard">
+  <div class="stat"><div class="stat-label">TIME LEFT</div><div class="stat-value gold" id="timer">03:00</div></div>
+  <div class="stat find-stat">
+   <div><div class="stat-label">DIFFERENCES FOUND</div><div class="stat-value" id="found">00 / 10</div></div>
+   <div style="text-align:right"><div class="stat-label">REMAINING</div><div class="stat-value" id="remaining">10</div></div>
+  </div>
+  <div class="stat"><div class="stat-label">SCORE</div><div class="stat-value gold" id="score">0000</div></div>
+  <div class="stat"><div class="stat-label">COMBO</div><div class="stat-value" id="combo">&times;1</div></div>
+ </div>
+ <div class="boards">
+  <div><div class="board-heading"><span>01 / ORIGINAL</span><span>THE MEMORY</span></div>
+   <div class="canvas-frame"><canvas id="left" width="960" height="540" role="img" aria-label="Original greenhouse scene"></canvas></div></div>
+  <div><div class="board-heading"><span>02 / FIND THE DIFFERENCES</span><span>THE MYSTERY</span></div>
+   <div class="canvas-frame"><canvas id="right" width="960" height="540" role="img" aria-label="Find the ten differences in this greenhouse scene"></canvas></div></div>
+ </div>
+ <div class="footer">
+  <div class="footer-group">
+   <button class="btn primary" id="hintBtn">&#10022; HINT</button><span class="hint-count" id="hintCount">2 LEFT</span>
+   <button class="btn" id="pauseBtn">&#10073;&#10073; PAUSE</button>
+   <button class="btn" id="restartBtn">&#8635; RESTART</button>
+   <button class="btn" id="selectBtn">&#9638; LEVEL SELECT</button>
+  </div>
+  <div class="keyboard-note">CLICK EITHER PICTURE &middot; ARROWS / WASD + SPACE &middot; H HINT &middot; P PAUSE</div>
+ </div>
+ <div class="bottom-note">A LITTLE PATIENCE REVEALS A WORLD OF SECRETS</div>
+</main>
+</div>
+<div id="toast">WELL SPOTTED!</div>
+<div class="overlay show" id="startOverlay"><div class="modal">
+ <div class="modal-eyebrow">AN INTERACTIVE OBSERVATION ADVENTURE</div>
+ <h2>THE GLASSHOUSE<br>AFTER THE STORM</h2>
+ <p>Three rooms. Thirty secrets. One extraordinary greenhouse.<br>Two pictures, ten differences in each room, three minutes on the clock.<br>Look closely &mdash; the smallest details tell the biggest stories.</p>
+ <div class="modal-buttons"><button class="btn primary" id="startBtn">ENTER THE GLASSHOUSE &rarr;</button><button class="btn" id="startSelectBtn">CHOOSE A LEVEL</button></div>
+</div></div>
+<div class="overlay" id="pauseOverlay"><div class="modal">
+ <div class="modal-eyebrow">TAKE YOUR TIME</div><h2>THE GARDEN IS WAITING</h2>
+ <p>The rain has paused. Your discoveries are safe.</p>
+ <div class="modal-buttons"><button class="btn primary" id="resumeBtn">RESUME</button><button class="btn" id="pauseRestartBtn">RESTART</button><button class="btn" id="pauseSelectBtn">LEVEL SELECT</button></div>
+</div></div>
+<div class="overlay" id="selectOverlay"><div class="modal">
+ <div class="modal-eyebrow">YOUR JOURNEY THROUGH THE GLASSHOUSE</div><h2>CHOOSE YOUR ROOM</h2>
+ <p>Complete each room to unlock the next chapter.</p>
+ <div class="level-cards" id="levelCards"></div>
+ <div class="modal-buttons"><button class="btn" id="closeSelectBtn">BACK TO GAME</button></div>
+</div></div>
+<div class="overlay" id="resultOverlay"><div class="modal" id="resultContent"></div></div>
+<script src="src/scenes.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>
